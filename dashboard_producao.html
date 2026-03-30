@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRINT3D — Sistema de Gestão</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0D0F14;--bg2:#141720;--bg3:#1C2030;
+  --card:#1E2235;--card2:#252A40;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#F0F2FF;--text2:#8A8FA8;--text3:#5A5F78;
+  --blue:#4F6EF5;--purple:#7C3AED;--green:#10D9A0;
+  --amber:#F5A623;--red:#F5526A;--cyan:#22D3EE;
+  --mono:'DM Mono',monospace;--head:'Syne',sans-serif;--body:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;min-height:100vh}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.wrap{display:flex;min-height:100vh}
+aside{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.logo{padding:22px 20px;border-bottom:1px solid var(--border)}
+.logo-name{font-family:var(--head);font-size:19px;font-weight:800;letter-spacing:-.5px}
+.logo-sub{font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-top:2px}
+.nav{padding:12px 0;flex:1}
+.nav-sec{padding:10px 16px 4px;font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:var(--text2);font-size:13px;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item.on{color:var(--blue);background:rgba(79,110,245,0.08);border-left-color:var(--blue)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-family:var(--mono)}
+main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);height:58px;padding:0 28px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:var(--head);font-size:16px;font-weight:700;flex:1}
+.topbar-date{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.btn{background:var(--blue);color:#fff;border:none;padding:7px 15px;border-radius:8px;font-size:13px;font-family:var(--body);cursor:pointer;font-weight:500}
+.btn-ghost{background:var(--card2);color:var(--text2);border:1px solid var(--border2)}
+.content{padding:24px 28px;flex:1}
+.page{display:none}
+.page.on{display:block}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.sgrid-3{grid-template-columns:repeat(3,1fr)}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc-blue::before{background:var(--blue)}.sc-green::before{background:var(--green)}.sc-amber::before{background:var(--amber)}.sc-red::before{background:var(--red)}.sc-cyan::before{background:var(--cyan)}.sc-purple::before{background:var(--purple)}
+.slabel{font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.sval{font-family:var(--head);font-size:25px;font-weight:800;line-height:1;margin-bottom:7px}
+.sdelta{font-size:11px;color:var(--text2)}.up{color:var(--green)}.dn{color:var(--red)}.warn{color:var(--amber)}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:18px}
+.ph{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ph-title{font-family:var(--head);font-size:14px;font-weight:700}
+.pb{padding:18px}.pb-0{padding:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:9px 14px;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,0.02);color:var(--text)}
+.mono{font-family:var(--mono)}.tw{color:var(--text)}.tg{color:var(--green)}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-family:var(--mono);font-weight:500}
+.b-green{background:rgba(16,217,160,.12);color:var(--green)}.b-amber{background:rgba(245,166,35,.12);color:var(--amber)}.b-red{background:rgba(245,82,106,.12);color:var(--red)}.b-blue{background:rgba(79,110,245,.12);color:var(--blue)}.b-cyan{background:rgba(34,211,238,.12);color:var(--cyan)}.b-gray{background:rgba(138,143,168,.12);color:var(--text2)}.b-purple{background:rgba(124,58,237,.12);color:var(--purple)}
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-lbl{font-size:12px;color:var(--text2);width:85px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.bar-val{font-size:12px;font-family:var(--mono);color:var(--text2);width:65px}
+.donut-wrap{display:flex;align-items:center;gap:22px}
+.dleg{display:flex;flex-direction:column;gap:9px}
+.dleg-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.dleg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.dleg-val{font-family:var(--mono);font-size:12px;margin-left:auto}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kcol{background:var(--bg3);border-radius:10px;padding:12px}
+.khead{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.kcount{background:var(--card2);color:var(--text2);padding:1px 6px;border-radius:10px;font-size:10px}
+.kcard{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:8px}
+.kcard-title{font-size:12px;font-weight:500;margin-bottom:7px;color:var(--text)}
+.kcard-meta{font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between}
+.prog-track{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:7px}
+.prog-fill{height:100%;border-radius:3px}
+.pbars{display:flex;flex-direction:column;gap:13px}
+.pbar-row{}
+.pbar-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;color:var(--text2)}
+.pbar-track{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px}
+.activity{display:flex;flex-direction:column}
+.act-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.act-text{font-size:13px;color:var(--text2);line-height:1.5}
+.act-time{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:1px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:14px}
+.step-head{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.step-title{display:flex;align-items:center;gap:9px;font-family:var(--head);font-size:14px;font-weight:700}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step-sub{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.step-body{padding:16px 18px}
+.fgrid{display:grid;gap:13px}
+.fgrid-3{grid-template-columns:1fr 1fr 1fr}
+.fgrid-2{grid-template-columns:1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:5px}
+.flabel{font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+.fhint{font-size:11px;color:var(--text3);margin-top:2px}
+input[type=number]{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:13px;width:100%;outline:none;transition:border-color .15s}
+input[type=number]:focus{border-color:var(--blue)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.ir{margin-top:12px;padding:9px 14px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:space-between}
+.ir-lbl{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.ir-val{font-family:var(--mono);font-size:15px;font-weight:500}
+.result-box{background:var(--card);border:1px solid rgba(16,217,160,.2);border-radius:11px;overflow:hidden}
+.result-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-family:var(--head);font-size:14px;font-weight:700}
+.result-body{padding:18px}
+.bkd{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.bdi{text-align:center;padding:11px 6px;background:var(--bg3);border-radius:8px}
+.bdl{font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.bdv{font-family:var(--mono);font-size:13px;font-weight:500}
+.total-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;padding-top:16px;border-top:1px solid var(--border)}
+.tlbl{font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.tsm{font-family:var(--head);font-size:20px;font-weight:700}
+.tmd{font-family:var(--head);font-size:26px;font-weight:800}
+.tlg{font-family:var(--head);font-size:32px;font-weight:800;color:var(--green)}
+.tsep{color:var(--text3);font-size:18px;align-self:center;padding-bottom:4px}
+.tr{margin-left:auto;text-align:right}
+.svgc{width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<aside>
+  <div class="logo">
+    <div class="logo-name">PRINT3D</div>
+    <div class="logo-sub">Sistema de Gestão</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Principal</div>
+    <div class="nav-item on" onclick="go('overview',this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/></svg>
+      Visão Geral
+    </div>
+    <div class="nav-item" onclick="go('producao',this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 13V6l6-4 6 4v7H2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><rect x="5.5" y="8.5" width="5" height="4.5" rx=".5" stroke="currentColor" stroke-width="1.2"/></svg>
+      Produção <span class="nbadge">5</span>
+    </div>
+    <div class="nav-item" onclick="go('clientes',this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M1 13c0-2.761 2.239-5 5-5 2.761 0 5 2.239 5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M11 7c.667.333 2 1.4 2 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="13" cy="5" r="1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+      Clientes
+    </div>
+    <div class="nav-item" onclick="go('vendas',this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 12l3.5-4.5 3 2.5L12 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 4h-3v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Vendas
+    </div>
+    <div class="nav-sec">Financeiro</div>
+    <div class="nav-item" onclick="go('faturamento',this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 6h12M5.5 9h2M5.5 11h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Faturamento
+    </div>
+    <div class="nav-item" onclick="go('orcamentos',this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M4 2h8l2 2v10H2V4l2-2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M4 7h8M4 9.5h6M4 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Orçamentos
+    </div>
+    <div class="nav-sec">Ferramentas</div>
+    <div class="nav-item" onclick="go('calculadora',this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h1.5M9.5 6H11M5 8.5h1.5M9.5 8.5H11M5 11h1.5M9.5 11H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Calculadora 3D
+    </div>
+  </nav>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="topbar-title" id="ptitle">Visão Geral</div>
+    <div class="topbar-date" id="pdate"></div>
+    <button class="btn btn-ghost" style="font-size:12px">Exportar</button>
+    <button class="btn" id="btn-novo" onclick="abrirModal()">+ Novo</button>
+  </div>
+  <div class="content">
+
+    <!-- VISÃO GERAL -->
+    <div class="page on" id="pg-overview">
+      <div class="sgrid">
+        <div class="scard sc-blue"><div class="slabel">Faturamento do Mês</div><div class="sval">R$ 28.450</div><div class="sdelta up">▲ 12,3% vs mês anterior</div></div>
+        <div class="scard sc-green"><div class="slabel">Pedidos Ativos</div><div class="sval">47</div><div class="sdelta up">▲ 8 novos esta semana</div></div>
+        <div class="scard sc-amber"><div class="slabel">Em Produção</div><div class="sval">12</div><div class="sdelta warn">◼ 3 com prazo próximo</div></div>
+        <div class="scard sc-cyan"><div class="slabel">Clientes Totais</div><div class="sval">134</div><div class="sdelta up">▲ 5 novos este mês</div></div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Faturamento — últimos 6 meses</span></div>
+          <div class="pb">
+            <svg class="svgc" viewBox="0 0 440 160" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4F6EF5" stop-opacity=".22"/><stop offset="100%" stop-color="#4F6EF5" stop-opacity="0"/></linearGradient></defs>
+              <line x1="0" y1="130" x2="440" y2="130" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="95" x2="440" y2="95" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="60" x2="440" y2="60" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="25" x2="440" y2="25" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <path d="M30,100 L103,85 L176,90 L249,65 L322,50 L395,32 L395,130 L30,130 Z" fill="url(#lg1)"/>
+              <polyline points="30,100 103,85 176,90 249,65 322,50 395,32" fill="none" stroke="#4F6EF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="30" cy="100" r="3.5" fill="#4F6EF5"/><circle cx="103" cy="85" r="3.5" fill="#4F6EF5"/><circle cx="176" cy="90" r="3.5" fill="#4F6EF5"/><circle cx="249" cy="65" r="3.5" fill="#4F6EF5"/><circle cx="322" cy="50" r="3.5" fill="#4F6EF5"/><circle cx="395" cy="32" r="3.5" fill="#10D9A0"/>
+              <text x="30" y="150" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">Out</text>
+              <text x="103" y="150" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">Nov</text>
+              <text x="176" y="150" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">Dez</text>
+              <text x="249" y="150" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">Jan</text>
+              <text x="322" y="150" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">Fev</text>
+              <text x="395" y="150" text-anchor="middle" fill="#10D9A0" font-size="10" font-family="DM Mono">Mar</text>
+              <text x="434" y="134" fill="#5A5F78" font-size="9" font-family="DM Mono">18k</text>
+              <text x="434" y="99" fill="#5A5F78" font-size="9" font-family="DM Mono">22k</text>
+              <text x="434" y="64" fill="#5A5F78" font-size="9" font-family="DM Mono">26k</text>
+              <text x="434" y="29" fill="#5A5F78" font-size="9" font-family="DM Mono">30k</text>
+            </svg>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Distribuição por Material</span></div>
+          <div class="pb">
+            <div class="donut-wrap">
+              <svg width="130" height="130" viewBox="0 0 130 130">
+                <circle cx="65" cy="65" r="50" fill="none" stroke="#1C2030" stroke-width="20"/>
+                <circle cx="65" cy="65" r="50" fill="none" stroke="#4F6EF5" stroke-width="20" stroke-dasharray="157 157" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="50" fill="none" stroke="#10D9A0" stroke-width="20" stroke-dasharray="94 220" stroke-dashoffset="-157" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="50" fill="none" stroke="#F5A623" stroke-width="20" stroke-dasharray="62 252" stroke-dashoffset="-251" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="50" fill="none" stroke="#7C3AED" stroke-width="20" stroke-dasharray="31 283" stroke-dashoffset="-313" transform="rotate(-90 65 65)"/>
+                <text x="65" y="61" text-anchor="middle" fill="#F0F2FF" font-size="17" font-weight="700" font-family="Syne">47%</text>
+                <text x="65" y="75" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">PLA</text>
+              </svg>
+              <div class="dleg">
+                <div class="dleg-item"><div class="dleg-dot" style="background:#4F6EF5"></div>PLA<span class="dleg-val">47%</span></div>
+                <div class="dleg-item"><div class="dleg-dot" style="background:#10D9A0"></div>PETG<span class="dleg-val">30%</span></div>
+                <div class="dleg-item"><div class="dleg-dot" style="background:#F5A623"></div>ABS<span class="dleg-val">15%</span></div>
+                <div class="dleg-item"><div class="dleg-dot" style="background:#7C3AED"></div>Resina<span class="dleg-val">8%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ph-title">Últimos Pedidos</span><span class="badge b-blue">Ver todos</span></div>
+        <div class="pb-0">
+          <table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Material</th><th>Valor</th><th>Status</th><th>Prazo</th></tr></thead>
+            <tbody>
+              <tr><td class="mono tw">#0047</td><td>João Souza</td><td>PLA Branco</td><td class="mono tg">R$ 320,00</td><td><span class="badge b-green">Entregue</span></td><td class="mono">28/03</td></tr>
+              <tr><td class="mono tw">#0046</td><td>Tech Parts Ltda</td><td>PETG Preto</td><td class="mono tg">R$ 1.200,00</td><td><span class="badge b-amber">Produção</span></td><td class="mono">01/04</td></tr>
+              <tr><td class="mono tw">#0045</td><td>Maria Lima</td><td>Resina Cinza</td><td class="mono tg">R$ 180,00</td><td><span class="badge b-blue">Aguardando</span></td><td class="mono">05/04</td></tr>
+              <tr><td class="mono tw">#0044</td><td>AutoPeças Norte</td><td>ABS Vermelho</td><td class="mono tg">R$ 890,00</td><td><span class="badge b-green">Entregue</span></td><td class="mono">25/03</td></tr>
+              <tr><td class="mono tw">#0043</td><td>Rodrigo Costa</td><td>PLA Azul</td><td class="mono tg">R$ 240,00</td><td><span class="badge b-red">Atrasado</span></td><td class="mono">22/03</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUÇÃO -->
+    <div class="page" id="pg-producao">
+      <div class="sgrid sgrid-3">
+        <div class="scard sc-green"><div class="slabel">Impressoras Ativas</div><div class="sval">8 / 10</div><div class="sdelta warn">▼ 2 em manutenção</div></div>
+        <div class="scard sc-blue"><div class="slabel">Horas Produzidas</div><div class="sval">312h</div><div class="sdelta up">▲ este mês</div></div>
+        <div class="scard sc-amber"><div class="slabel">Eficiência</div><div class="sval">87%</div><div class="sdelta up">▲ 3% vs semana passada</div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ph-title">Kanban de Produção</span></div>
+        <div class="pb">
+          <div class="kanban">
+            <div class="kcol">
+              <div class="khead">Fila<span class="kcount">3</span></div>
+              <div class="kcard"><div class="kcard-title">Suporte mecânico — João S.</div><div class="kcard-meta"><span>PLA Branco</span><span>4h est.</span></div><div style="margin-top:7px"><span class="badge b-gray">Prazo: 05/04</span></div></div>
+              <div class="kcard"><div class="kcard-title">Peça automotiva x3 — Auto Norte</div><div class="kcard-meta"><span>ABS Preto</span><span>8h est.</span></div><div style="margin-top:7px"><span class="badge b-gray">Prazo: 06/04</span></div></div>
+              <div class="kcard"><div class="kcard-title">Miniatura — Rodrigo C.</div><div class="kcard-meta"><span>Resina</span><span>2h est.</span></div><div style="margin-top:7px"><span class="badge b-amber">Prazo: 02/04</span></div></div>
+            </div>
+            <div class="kcol">
+              <div class="khead">Imprimindo<span class="kcount">4</span></div>
+              <div class="kcard"><div class="kcard-title">Flange industrial — Tech Parts</div><div class="kcard-meta"><span>PETG Preto</span><span>67%</span></div><div class="prog-track"><div class="prog-fill" style="width:67%;background:var(--blue)"></div></div></div>
+              <div class="kcard"><div class="kcard-title">Caixa eletrônica — Ana P.</div><div class="kcard-meta"><span>PLA Cinza</span><span>40%</span></div><div class="prog-track"><div class="prog-fill" style="width:40%;background:var(--cyan)"></div></div></div>
+              <div class="kcard"><div class="kcard-title">Protótipo dental x2 — ClínicaX</div><div class="kcard-meta"><span>Resina Bio</span><span>12%</span></div><div class="prog-track"><div class="prog-fill" style="width:12%;background:var(--purple)"></div></div></div>
+              <div class="kcard"><div class="kcard-title">Hélice drone — FlyTech</div><div class="kcard-meta"><span>PETG Azul</span><span>85%</span></div><div class="prog-track"><div class="prog-fill" style="width:85%;background:var(--green)"></div></div></div>
+            </div>
+            <div class="kcol">
+              <div class="khead">Pós-Proc.<span class="kcount">2</span></div>
+              <div class="kcard"><div class="kcard-title">Engrenagem — MaquinaX</div><div class="kcard-meta"><span>ABS</span><span>Lixamento</span></div><div style="margin-top:7px"><span class="badge b-cyan">Acabamento</span></div></div>
+              <div class="kcard"><div class="kcard-title">Troféu — Eventos3</div><div class="kcard-meta"><span>Resina</span><span>Pintura</span></div><div style="margin-top:7px"><span class="badge b-cyan">Acabamento</span></div></div>
+            </div>
+            <div class="kcol">
+              <div class="khead">Pronto<span class="kcount">3</span></div>
+              <div class="kcard"><div class="kcard-title">Suporte câmera — João S.</div><div class="kcard-meta"><span>PLA</span><span>Retirada</span></div><div style="margin-top:7px"><span class="badge b-green">Aguard. Retirada</span></div></div>
+              <div class="kcard"><div class="kcard-title">Encaixe x5 — TechNow</div><div class="kcard-meta"><span>PETG</span><span>Envio</span></div><div style="margin-top:7px"><span class="badge b-green">Aguard. Envio</span></div></div>
+              <div class="kcard"><div class="kcard-title">Cubo robótico — Escola Y</div><div class="kcard-meta"><span>PLA</span><span>Envio</span></div><div style="margin-top:7px"><span class="badge b-green">Aguard. Envio</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Status das Impressoras</span></div>
+          <div class="pb-0">
+            <table>
+              <thead><tr><th>Impressora</th><th>Status</th><th>Material</th><th>Uso/mês</th></tr></thead>
+              <tbody>
+                <tr><td class="tw">Ender 3 Pro #1</td><td><span class="badge b-green">Imprimindo</span></td><td>PLA</td><td class="mono">78%</td></tr>
+                <tr><td class="tw">Ender 3 Pro #2</td><td><span class="badge b-green">Imprimindo</span></td><td>PETG</td><td class="mono">65%</td></tr>
+                <tr><td class="tw">CR-10 #1</td><td><span class="badge b-amber">Fila</span></td><td>ABS</td><td class="mono">82%</td></tr>
+                <tr><td class="tw">CR-10 #2</td><td><span class="badge b-green">Imprimindo</span></td><td>PETG</td><td class="mono">91%</td></tr>
+                <tr><td class="tw">Resin UV #1</td><td><span class="badge b-green">Imprimindo</span></td><td>Resina</td><td class="mono">55%</td></tr>
+                <tr><td class="tw">Resin UV #2</td><td><span class="badge b-red">Manutenção</span></td><td>—</td><td class="mono">—</td></tr>
+                <tr><td class="tw">Prusa MK4</td><td><span class="badge b-green">Imprimindo</span></td><td>PLA</td><td class="mono">70%</td></tr>
+                <tr><td class="tw">Bambu X1C</td><td><span class="badge b-red">Manutenção</span></td><td>—</td><td class="mono">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Consumo de Filamento</span></div>
+          <div class="pb">
+            <div class="bars">
+              <div class="bar-row"><div class="bar-lbl">PLA</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--blue)"></div></div><div class="bar-val">3,6 kg</div></div>
+              <div class="bar-row"><div class="bar-lbl">PETG</div><div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--green)"></div></div><div class="bar-val">2,8 kg</div></div>
+              <div class="bar-row"><div class="bar-lbl">ABS</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--amber)"></div></div><div class="bar-val">1,9 kg</div></div>
+              <div class="bar-row"><div class="bar-lbl">Resina</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--purple)"></div></div><div class="bar-val">1,1 L</div></div>
+              <div class="bar-row"><div class="bar-lbl">ASA</div><div class="bar-track"><div class="bar-fill" style="width:12%;background:var(--cyan)"></div></div><div class="bar-val">0,6 kg</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="pg-clientes">
+      <div class="sgrid">
+        <div class="scard sc-blue"><div class="slabel">Total Clientes</div><div class="sval">134</div><div class="sdelta up">▲ +5 este mês</div></div>
+        <div class="scard sc-green"><div class="slabel">Ativos (90d)</div><div class="sval">89</div><div class="sdelta up">▲ 66% da base</div></div>
+        <div class="scard sc-amber"><div class="slabel">Ticket Médio</div><div class="sval">R$ 487</div><div class="sdelta up">▲ +8%</div></div>
+        <div class="scard sc-cyan"><div class="slabel">NPS Score</div><div class="sval">74</div><div class="sdelta up">▲ Excelente</div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ph-title">Base de Clientes</span></div>
+        <div class="pb-0">
+          <table>
+            <thead><tr><th>Nome</th><th>Segmento</th><th>Pedidos</th><th>LTV</th><th>Último Pedido</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="tw" style="font-weight:500">Tech Parts Ltda</td><td>Industrial</td><td class="mono">23</td><td class="mono tg">R$ 12.800</td><td class="mono">28/03/25</td><td><span class="badge b-green">VIP</span></td></tr>
+              <tr><td class="tw" style="font-weight:500">AutoPeças Norte</td><td>Automotivo</td><td class="mono">18</td><td class="mono tg">R$ 9.400</td><td class="mono">25/03/25</td><td><span class="badge b-green">VIP</span></td></tr>
+              <tr><td class="tw" style="font-weight:500">Clínica Dental X</td><td>Saúde</td><td class="mono">12</td><td class="mono tg">R$ 6.200</td><td class="mono">20/03/25</td><td><span class="badge b-blue">Regular</span></td></tr>
+              <tr><td class="tw" style="font-weight:500">João Souza</td><td>Pessoa Física</td><td class="mono">7</td><td class="mono tg">R$ 1.840</td><td class="mono">28/03/25</td><td><span class="badge b-blue">Regular</span></td></tr>
+              <tr><td class="tw" style="font-weight:500">FlyTech Drones</td><td>Aeronáutico</td><td class="mono">9</td><td class="mono tg">R$ 4.100</td><td class="mono">29/03/25</td><td><span class="badge b-blue">Regular</span></td></tr>
+              <tr><td class="tw" style="font-weight:500">Escola Criativa Y</td><td>Educação</td><td class="mono">5</td><td class="mono tg">R$ 920</td><td class="mono">10/03/25</td><td><span class="badge b-gray">Inativo</span></td></tr>
+              <tr><td class="tw" style="font-weight:500">Maria Lima</td><td>Pessoa Física</td><td class="mono">3</td><td class="mono tg">R$ 540</td><td class="mono">27/03/25</td><td><span class="badge b-amber">Novo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Clientes por Segmento</span></div>
+          <div class="pb">
+            <div class="bars">
+              <div class="bar-row"><div class="bar-lbl">Industrial</div><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--blue)"></div></div><div class="bar-val">34</div></div>
+              <div class="bar-row"><div class="bar-lbl">Pessoa Física</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--green)"></div></div><div class="bar-val">52</div></div>
+              <div class="bar-row"><div class="bar-lbl">Automotivo</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--amber)"></div></div><div class="bar-val">18</div></div>
+              <div class="bar-row"><div class="bar-lbl">Saúde</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--cyan)"></div></div><div class="bar-val">14</div></div>
+              <div class="bar-row"><div class="bar-lbl">Educação</div><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--purple)"></div></div><div class="bar-val">10</div></div>
+              <div class="bar-row"><div class="bar-lbl">Outros</div><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--text3)"></div></div><div class="bar-val">6</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Atividade Recente</span></div>
+          <div class="pb">
+            <div class="activity">
+              <div class="act-item"><div class="act-dot" style="background:var(--green)"></div><div><div class="act-text">Tech Parts Ltda fez pedido #0046 — PETG Preto</div><div class="act-time">Hoje, 14:32</div></div></div>
+              <div class="act-item"><div class="act-dot" style="background:var(--blue)"></div><div><div class="act-text">Maria Lima — novo cadastro de cliente</div><div class="act-time">Hoje, 11:14</div></div></div>
+              <div class="act-item"><div class="act-dot" style="background:var(--amber)"></div><div><div class="act-text">João Souza solicitou orçamento — peças drone</div><div class="act-time">Ontem, 16:45</div></div></div>
+              <div class="act-item"><div class="act-dot" style="background:var(--green)"></div><div><div class="act-text">FlyTech Drones — pedido #0045 entregue</div><div class="act-time">28/03, 09:20</div></div></div>
+              <div class="act-item"><div class="act-dot" style="background:var(--red)"></div><div><div class="act-text">Escola Y — cancelamento pedido #0040</div><div class="act-time">26/03, 15:00</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VENDAS -->
+    <div class="page" id="pg-vendas">
+      <div class="sgrid">
+        <div class="scard sc-blue"><div class="slabel">Vendas no Mês</div><div class="sval">47</div><div class="sdelta up">▲ +12 vs mês ant.</div></div>
+        <div class="scard sc-green"><div class="slabel">Receita Total</div><div class="sval">R$ 28.450</div><div class="sdelta up">▲ 12,3%</div></div>
+        <div class="scard sc-amber"><div class="slabel">Taxa Conversão</div><div class="sval">68%</div><div class="sdelta warn">◼ Orçamentos aprovados</div></div>
+        <div class="scard sc-cyan"><div class="slabel">Lucro Estimado</div><div class="sval">R$ 9.830</div><div class="sdelta up">▲ Margem 34,6%</div></div>
+      </div>
+      <div class="g3">
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Vendas por Semana</span></div>
+          <div class="pb">
+            <svg class="svgc" viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="140" x2="400" y2="140" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="105" x2="400" y2="105" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="70" x2="400" y2="70" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <rect x="18" y="90" width="40" height="50" rx="4" fill="#4F6EF5" opacity=".7"/>
+              <rect x="78" y="72" width="40" height="68" rx="4" fill="#4F6EF5" opacity=".7"/>
+              <rect x="138" y="98" width="40" height="42" rx="4" fill="#4F6EF5" opacity=".7"/>
+              <rect x="198" y="60" width="40" height="80" rx="4" fill="#4F6EF5" opacity=".7"/>
+              <rect x="258" y="50" width="40" height="90" rx="4" fill="#4F6EF5" opacity=".7"/>
+              <rect x="318" y="36" width="40" height="104" rx="4" fill="#10D9A0"/>
+              <text x="38" y="158" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">S01</text>
+              <text x="98" y="158" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">S02</text>
+              <text x="158" y="158" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">S03</text>
+              <text x="218" y="158" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">S04</text>
+              <text x="278" y="158" text-anchor="middle" fill="#5A5F78" font-size="10" font-family="DM Mono">S05</text>
+              <text x="338" y="158" text-anchor="middle" fill="#10D9A0" font-size="10" font-family="DM Mono">S06</text>
+              <text x="38" y="86" text-anchor="middle" fill="#F0F2FF" font-size="10" font-family="DM Mono">5,2k</text>
+              <text x="98" y="68" text-anchor="middle" fill="#F0F2FF" font-size="10" font-family="DM Mono">6,1k</text>
+              <text x="158" y="94" text-anchor="middle" fill="#F0F2FF" font-size="10" font-family="DM Mono">4,8k</text>
+              <text x="218" y="56" text-anchor="middle" fill="#F0F2FF" font-size="10" font-family="DM Mono">6,5k</text>
+              <text x="278" y="46" text-anchor="middle" fill="#F0F2FF" font-size="10" font-family="DM Mono">6,9k</text>
+              <text x="338" y="32" text-anchor="middle" fill="#10D9A0" font-size="10" font-family="DM Mono">7,2k</text>
+            </svg>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Top Produtos</span></div>
+          <div class="pb">
+            <div class="pbars">
+              <div class="pbar-row"><div class="pbar-head"><span>Peças Industriais</span><span class="mono">R$ 9.200</span></div><div class="pbar-track"><div class="pbar-fill" style="width:85%;background:var(--blue)"></div></div></div>
+              <div class="pbar-row"><div class="pbar-head"><span>Protótipos</span><span class="mono">R$ 6.800</span></div><div class="pbar-track"><div class="pbar-fill" style="width:62%;background:var(--green)"></div></div></div>
+              <div class="pbar-row"><div class="pbar-head"><span>Peças Auto</span><span class="mono">R$ 5.100</span></div><div class="pbar-track"><div class="pbar-fill" style="width:47%;background:var(--amber)"></div></div></div>
+              <div class="pbar-row"><div class="pbar-head"><span>Miniaturas</span><span class="mono">R$ 3.700</span></div><div class="pbar-track"><div class="pbar-fill" style="width:34%;background:var(--cyan)"></div></div></div>
+              <div class="pbar-row"><div class="pbar-head"><span>Dental</span><span class="mono">R$ 2.400</span></div><div class="pbar-track"><div class="pbar-fill" style="width:22%;background:var(--purple)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FATURAMENTO -->
+    <div class="page" id="pg-faturamento">
+      <div class="sgrid">
+        <div class="scard sc-blue"><div class="slabel">Receita Bruta</div><div class="sval">R$ 28.450</div><div class="sdelta up">▲ 12,3%</div></div>
+        <div class="scard sc-red"><div class="slabel">Custos Totais</div><div class="sval">R$ 14.200</div><div class="sdelta dn">▼ 49,9% da receita</div></div>
+        <div class="scard sc-green"><div class="slabel">Lucro Líquido</div><div class="sval">R$ 9.830</div><div class="sdelta up">▲ Margem 34,6%</div></div>
+        <div class="scard sc-amber"><div class="slabel">A Receber</div><div class="sval">R$ 4.420</div><div class="sdelta warn">◼ 3 em aberto</div></div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Notas Fiscais / Faturas</span></div>
+          <div class="pb-0">
+            <table>
+              <thead><tr><th>NF / Fatura</th><th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="mono tw">#NF-0041</td><td>Tech Parts</td><td class="mono tg">R$ 1.200</td><td class="mono">01/04</td><td><span class="badge b-amber">Pendente</span></td></tr>
+                <tr><td class="mono tw">#NF-0040</td><td>AutoPeças Norte</td><td class="mono tg">R$ 890</td><td class="mono">28/03</td><td><span class="badge b-green">Pago</span></td></tr>
+                <tr><td class="mono tw">#NF-0039</td><td>FlyTech Drones</td><td class="mono tg">R$ 640</td><td class="mono">25/03</td><td><span class="badge b-green">Pago</span></td></tr>
+                <tr><td class="mono tw">#NF-0038</td><td>ClínicaX</td><td class="mono tg">R$ 1.800</td><td class="mono">05/04</td><td><span class="badge b-amber">Pendente</span></td></tr>
+                <tr><td class="mono tw">#NF-0037</td><td>Maria Lima</td><td class="mono tg">R$ 180</td><td class="mono">20/03</td><td><span class="badge b-red">Atrasado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-title">Breakdown de Custos</span></div>
+          <div class="pb">
+            <div class="bars">
+              <div class="bar-row"><div class="bar-lbl">Filamento</div><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--blue)"></div></div><div class="bar-val">R$ 4.200</div></div>
+              <div class="bar-row"><div class="bar-lbl">Energia</div><div class="bar-track"><div class="bar-fill" style="width:28%;background:var(--amber)"></div></div><div class="bar-val">R$ 1.980</div></div>
+              <div class="bar-row"><div class="bar-lbl">Mão de obra</div><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--green)"></div></div><div class="bar-val">R$ 3.500</div></div>
+              <div class="bar-row"><div class="bar-lbl">Manutenção</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--red)"></div></div><div class="bar-val">R$ 1.260</div></div>
+              <div class="bar-row"><div class="bar-lbl">Aluguel</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--cyan)"></div></div><div class="bar-val">R$ 1.800</div></div>
+              <div class="bar-row"><div class="bar-lbl">Outros</div><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--text3)"></div></div><div class="bar-val">R$ 1.460</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORÇAMENTOS -->
+    <div class="page" id="pg-orcamentos">
+      <div class="sgrid">
+        <div class="scard sc-blue"><div class="slabel">Total Orçamentos</div><div class="sval">23</div><div class="sdelta">este mês</div></div>
+        <div class="scard sc-green"><div class="slabel">Aprovados</div><div class="sval">14</div><div class="sdelta up">▲ 60,8%</div></div>
+        <div class="scard sc-amber"><div class="slabel">Aguardando</div><div class="sval">6</div><div class="sdelta warn">◼ Em análise</div></div>
+        <div class="scard sc-red"><div class="slabel">Recusados</div><div class="sval">3</div><div class="sdelta dn">▼ 13%</div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ph-title">Lista de Orçamentos</span><button class="btn" style="font-size:12px;padding:6px 13px">+ Novo Orçamento</button></div>
+        <div class="pb-0">
+          <table>
+            <thead><tr><th>Nº</th><th>Cliente</th><th>Descrição</th><th>Material</th><th>Peso est.</th><th>Valor</th><th>Validade</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono tw">#ORC-023</td><td>João Souza</td><td>Suporte drone 3x</td><td>PETG</td><td class="mono">180g</td><td class="mono tg">R$ 420</td><td class="mono">07/04</td><td><span class="badge b-amber">Aguard.</span></td></tr>
+              <tr><td class="mono tw">#ORC-022</td><td>Tech Parts</td><td>Flange industrial x10</td><td>PETG Preto</td><td class="mono">2,1kg</td><td class="mono tg">R$ 2.800</td><td class="mono">05/04</td><td><span class="badge b-green">Aprovado</span></td></tr>
+              <tr><td class="mono tw">#ORC-021</td><td>AutoPeças Norte</td><td>Peças ABS x5</td><td>ABS</td><td class="mono">950g</td><td class="mono tg">R$ 1.100</td><td class="mono">02/04</td><td><span class="badge b-green">Aprovado</span></td></tr>
+              <tr><td class="mono tw">#ORC-020</td><td>Escola Y</td><td>Kit robótica 20 unid.</td><td>PLA</td><td class="mono">1,2kg</td><td class="mono tg">R$ 980</td><td class="mono">04/04</td><td><span class="badge b-amber">Aguard.</span></td></tr>
+              <tr><td class="mono tw">#ORC-019</td><td>Maria Lima</td><td>Miniatura decoração</td><td>Resina</td><td class="mono">80g</td><td class="mono tg">R$ 220</td><td class="mono">01/04</td><td><span class="badge b-red">Recusado</span></td></tr>
+              <tr><td class="mono tw">#ORC-018</td><td>ClínicaX</td><td>Modelos dentais x6</td><td>Resina Bio</td><td class="mono">240g</td><td class="mono tg">R$ 1.800</td><td class="mono">08/04</td><td><span class="badge b-amber">Aguard.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULADORA -->
+    <div class="page" id="pg-calculadora">
+      <div style="max-width:860px">
+        <div style="margin-bottom:16px;padding:13px 16px;background:rgba(79,110,245,0.07);border:1px solid rgba(79,110,245,0.18);border-radius:9px;font-size:13px;color:var(--text2);line-height:1.7">
+          Metodologia <strong style="color:var(--blue)">National 3D</strong> — 6 passos: filamento &rarr; energia &rarr; desgaste da impressora &rarr; insumos &rarr; mão de obra &rarr; margem de lucro.
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <div class="step-title"><div class="step-num" style="background:var(--blue);color:#fff">1</div>Filamento</div>
+            <div class="step-sub">Custo do material consumido</div>
+          </div>
+          <div class="step-body">
+            <div class="fgrid fgrid-3">
+              <div class="fg"><div class="flabel">Preço do rolo (R$/kg)</div><input type="number" id="c_preco_kg" value="100" min="1" oninput="calc()"><div class="fhint">Ex: rolo de 1 kg = R$ 100,00</div></div>
+              <div class="fg"><div class="flabel">Filamento consumido (g)</div><input type="number" id="c_peso" value="150" min="1" oninput="calc()"><div class="fhint">Valor fornecido pelo fatiador</div></div>
+              <div class="fg"><div class="flabel">Desperdício extra (g)</div><input type="number" id="c_desperdicio" value="0" min="0" oninput="calc()"><div class="fhint">Testes, troca de cor etc.</div></div>
+            </div>
+            <div class="ir"><span class="ir-lbl">Custo = (consumido + desperdício) × R$/g</span><span class="ir-val" id="r_fil" style="color:var(--blue)">R$ 15,00</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <div class="step-title"><div class="step-num" style="background:var(--amber);color:#1a0f00">2</div>Energia Elétrica</div>
+            <div class="step-sub">Consumo × tempo × tarifa</div>
+          </div>
+          <div class="step-body">
+            <div class="fgrid fgrid-3">
+              <div class="fg"><div class="flabel">Consumo da impressora (kWh)</div><input type="number" id="c_kwh" value="0.25" min="0.01" step="0.05" oninput="calc()"><div class="fhint">Média: 0,10 a 0,30 kWh</div></div>
+              <div class="fg"><div class="flabel">Tempo de impressão (h)</div><input type="number" id="c_tempo" value="5" min="0.5" step="0.5" oninput="calc()"></div>
+              <div class="fg"><div class="flabel">Tarifa de energia (R$/kWh)</div><input type="number" id="c_tarifa" value="1.00" min="0.01" step="0.05" oninput="calc()"><div class="fhint">Consulte sua conta de luz</div></div>
+            </div>
+            <div class="ir"><span class="ir-lbl">Custo = kWh × horas × tarifa</span><span class="ir-val" id="r_ene" style="color:var(--amber)">R$ 1,25</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <div class="step-title"><div class="step-num" style="background:var(--red);color:#fff">3</div>Desgaste da Impressora</div>
+            <div class="step-sub">Taxa de manutenção por hora</div>
+          </div>
+          <div class="step-body">
+            <div class="fgrid fgrid-2">
+              <div class="fg"><div class="flabel">Taxa de desgaste (R$/hora)</div><input type="number" id="c_desgaste" value="2.50" min="0" step="0.50" oninput="calc()"><div class="fhint">Recomendado: R$ 2,00 a R$ 3,00/h</div></div>
+              <div class="ir" style="align-self:flex-end"><span class="ir-lbl">Custo = taxa × <span id="l_horas">5</span>h</span><span class="ir-val" id="r_des" style="color:var(--red)">R$ 12,50</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <div class="step-title"><div class="step-num" style="background:var(--cyan);color:#001a20">4</div>Insumos de Acabamento</div>
+            <div class="step-sub">Cola, lixa, primer, tinta, verniz…</div>
+          </div>
+          <div class="step-body">
+            <div class="fgrid fgrid-2">
+              <div class="fg"><div class="flabel">Custo de insumos (R$)</div><input type="number" id="c_insumos" value="6.00" min="0" step="0.50" oninput="calc()"><div class="fhint">Suportes, adesivos, materiais de acabamento</div></div>
+              <div class="ir" style="align-self:flex-end"><span class="ir-lbl">Custo de insumos</span><span class="ir-val" id="r_ins" style="color:var(--cyan)">R$ 6,00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <div class="step-title"><div class="step-num" style="background:var(--purple);color:#fff">5</div>Mão de Obra e Acabamento</div>
+            <div class="step-sub">Preparação, lixamento, pintura, montagem</div>
+          </div>
+          <div class="step-body">
+            <div class="fgrid fgrid-2">
+              <div class="fg"><div class="flabel">Valor da mão de obra (R$)</div><input type="number" id="c_mao" value="25.00" min="0" step="5" oninput="calc()"><div class="fhint">Valor justo pelo seu tempo de trabalho</div></div>
+              <div class="ir" style="align-self:flex-end"><span class="ir-lbl">Custo de mão de obra</span><span class="ir-val" id="r_mao" style="color:var(--purple)">R$ 25,00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <div class="step-title"><div class="step-num" style="background:var(--green);color:#001a10">6</div>Margem de Lucro</div>
+            <div class="step-sub">Boa prática: 50% a 100% sobre o custo total</div>
+          </div>
+          <div class="step-body">
+            <div class="fgrid fgrid-2">
+              <div class="fg"><div class="flabel">Margem de lucro (%)</div><input type="number" id="c_margem" value="70" min="0" oninput="calc()"><div class="fhint">National 3D recomenda 50% a 100%</div></div>
+              <div class="fg"><div class="flabel">Quantidade de peças</div><input type="number" id="c_qtd" value="1" min="1" oninput="calc()"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-head">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l1.5 4.5H15l-4 3 1.5 4.5L8 10.5 3.5 13 5 8.5l-4-3h5.5L8 1z" fill="#10D9A0"/></svg>
+            Resultado Final
+            <span style="font-size:11px;color:var(--text3);font-family:var(--mono);font-weight:400;margin-left:4px">custo total &times; (1 + margem%)</span>
+          </div>
+          <div class="result-body">
+            <div class="bkd">
+              <div class="bdi"><div class="bdl">Filamento</div><div class="bdv" id="b_fil" style="color:var(--blue)">R$ 15,00</div></div>
+              <div class="bdi"><div class="bdl">Energia</div><div class="bdv" id="b_ene" style="color:var(--amber)">R$ 1,25</div></div>
+              <div class="bdi"><div class="bdl">Desgaste</div><div class="bdv" id="b_des" style="color:var(--red)">R$ 12,50</div></div>
+              <div class="bdi"><div class="bdl">Insumos</div><div class="bdv" id="b_ins" style="color:var(--cyan)">R$ 6,00</div></div>
+              <div class="bdi"><div class="bdl">Mão de Obra</div><div class="bdv" id="b_mao" style="color:var(--purple)">R$ 25,00</div></div>
+            </div>
+            <div class="total-row">
+              <div><div class="tlbl">Custo total unitário</div><div class="tsm" id="t_custo">R$ 59,75</div></div>
+              <div class="tsep">&times;</div>
+              <div><div class="tlbl">Multiplicador</div><div class="tsm" id="t_mult" style="color:var(--amber)">1,70</div></div>
+              <div class="tsep">=</div>
+              <div><div class="tlbl">Preço sugerido (unit.)</div><div class="tmd" id="t_unit" style="color:var(--green)">R$ 101,58</div></div>
+              <div class="tr">
+                <div class="tlbl">Total do pedido (<span id="l_qtd">1</span> peça)</div>
+                <div class="tlg" id="t_total">R$ 101,58</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:4px">Lucro estimado: <span id="t_lucro" style="color:var(--green)">R$ 42,08</span></div>
+              </div>
+            </div>
+            <div style="margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.07)">
+              <button onclick="modalOrcamentoCalc()" style="display:flex;align-items:center;gap:9px;background:rgba(16,217,160,0.1);border:1px solid rgba(16,217,160,0.25);color:#10D9A0;padding:11px 22px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;width:100%;justify-content:center">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="#10D9A0" stroke-width="2" stroke-linecap="round"/></svg>
+                Adicionar ao Orçamento
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<script>
+/* ── MODAL STYLES injected via JS ── */
+(function(){
+var s = document.createElement('style');
+s.textContent = `
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#1E2235;border:1px solid rgba(255,255,255,0.1);border-radius:14px;width:100%;max-width:520px;overflow:hidden;animation:mfade .18s ease}
+@keyframes mfade{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.mhead{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between}
+.mtitle{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#F0F2FF}
+.mclose{background:none;border:none;color:#5A5F78;font-size:20px;cursor:pointer;line-height:1;padding:0 2px}
+.mclose:hover{color:#F0F2FF}
+.mbody{padding:22px}
+.mfgrid{display:grid;gap:14px}
+.mfgrid-2{grid-template-columns:1fr 1fr}
+.mfg{display:flex;flex-direction:column;gap:5px}
+.mflbl{font-family:'DM Mono',monospace;font-size:10px;color:#5A5F78;text-transform:uppercase;letter-spacing:.8px}
+.mfinp{background:#1C2030;border:1px solid rgba(255,255,255,0.13);border-radius:8px;padding:9px 12px;color:#F0F2FF;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif}
+.mfinp:focus{border-color:#4F6EF5}
+.mfsel{background:#1C2030;border:1px solid rgba(255,255,255,0.13);border-radius:8px;padding:9px 12px;color:#F0F2FF;font-size:13px;width:100%;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.mfoot{padding:14px 22px;border-top:1px solid rgba(255,255,255,0.07);display:flex;gap:10px;justify-content:flex-end}
+.mbtn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.mbtn-cancel{background:#252A40;color:#8A8FA8;border:1px solid rgba(255,255,255,0.1)}
+.mbtn-save{background:#4F6EF5;color:#fff}
+.mbtn-save:hover{background:#3d5ce0}
+.msuccess{text-align:center;padding:20px 0 8px}
+.msuccess-icon{width:52px;height:52px;background:rgba(16,217,160,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.msuccess-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#F0F2FF;margin-bottom:6px}
+.msuccess-sub{font-size:13px;color:#8A8FA8}
+`;
+document.head.appendChild(s);
+})();
+
+var paginaAtual = 'overview';
+
+function go(id, el) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('on');
+  var navs = document.querySelectorAll('.nav-item');
+  for (var i = 0; i < navs.length; i++) navs[i].classList.remove('on');
+  document.getElementById('pg-' + id).classList.add('on');
+  el.classList.add('on');
+  document.getElementById('ptitle').textContent = TITLES[id];
+  paginaAtual = id;
+  atualizarBotaoNovo(id);
+}
+
+var labelsNovo = {
+  overview:'+ Novo Pedido', producao:'+ Nova Ordem', clientes:'+ Novo Cliente',
+  vendas:'+ Nova Venda', faturamento:'+ Novo Faturamento', orcamentos:'+ Novo Orçamento', calculadora:''
+};
+
+function atualizarBotaoNovo(id) {
+  var btn = document.getElementById('btn-novo');
+  var label = labelsNovo[id] || '+ Novo';
+  btn.textContent = label;
+  btn.style.display = id === 'calculadora' ? 'none' : '';
+}
+
+function abrirModal() {
+  var modais = {
+    overview: modalPedido,
+    producao: modalOrdem,
+    clientes: modalCliente,
+    vendas: modalVenda,
+    faturamento: modalFaturamento,
+    orcamentos: modalOrcamento
+  };
+  if (modais[paginaAtual]) modais[paginaAtual]();
+}
+
+function criarOverlay(html) {
+  var div = document.createElement('div');
+  div.className = 'overlay';
+  div.id = 'modal-overlay';
+  div.innerHTML = html;
+  div.addEventListener('click', function(e){ if(e.target === div) fecharModal(); });
+  document.body.appendChild(div);
+}
+
+function fecharModal() {
+  var o = document.getElementById('modal-overlay');
+  if (o) o.remove();
+}
+
+function mostrarSucesso(msg) {
+  var o = document.getElementById('modal-overlay');
+  if (!o) return;
+  o.querySelector('.modal').innerHTML = `
+    <div class="mhead"><span class="mtitle">Salvo com sucesso</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody"><div class="msuccess">
+      <div class="msuccess-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="#10D9A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="msuccess-title">Registro criado!</div>
+      <div class="msuccess-sub">${msg}</div>
+    </div></div>
+    <div class="mfoot"><button class="mbtn mbtn-save" onclick="fecharModal()">Fechar</button></div>
+  `;
+}
+
+function modalVenda() {
+  criarOverlay(`<div class="modal">
+    <div class="mhead"><span class="mtitle">Nova Venda</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody">
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Cliente</div><input class="mfinp" id="mv_cliente" placeholder="Nome do cliente"></div>
+        <div class="mfg"><div class="mflbl">Data</div><input class="mfinp" type="date" id="mv_data"></div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Produto / Descrição</div><input class="mfinp" id="mv_produto" placeholder="Ex: Peça industrial x3"></div>
+        <div class="mfg"><div class="mflbl">Material</div>
+          <select class="mfsel" id="mv_material">
+            <option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Resina</option>
+          </select>
+        </div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Valor (R$)</div><input class="mfinp" type="number" id="mv_valor" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="mfg"><div class="mflbl">Status</div>
+          <select class="mfsel" id="mv_status">
+            <option>Aguardando</option><option>Produção</option><option>Entregue</option><option>Atrasado</option>
+          </select>
+        </div>
+      </div>
+      <div class="mfgrid" style="margin-bottom:0">
+        <div class="mfg"><div class="mflbl">Observações</div><input class="mfinp" id="mv_obs" placeholder="Observações opcionais"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="mbtn mbtn-save" onclick="salvarVenda()">Salvar Venda</button>
+    </div>
+  </div>`);
+  // set today
+  document.getElementById('mv_data').valueAsDate = new Date();
+}
+
+function salvarVenda() {
+  var c = document.getElementById('mv_cliente').value.trim();
+  var v = document.getElementById('mv_valor').value;
+  if (!c) { document.getElementById('mv_cliente').focus(); return; }
+  if (!v) { document.getElementById('mv_valor').focus(); return; }
+  var prod = document.getElementById('mv_produto').value || '—';
+  var mat  = document.getElementById('mv_material').value;
+  var status = document.getElementById('mv_status').value;
+  var val = parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  // inject row into vendas table if exists, else overview
+  var tbody = document.querySelector('#pg-overview table tbody');
+  if (tbody) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono tw">#${String(Date.now()).slice(-4)}</td><td>${c}</td><td>${mat}</td><td class="mono tg">R$ ${val}</td><td><span class="badge b-amber">${status}</span></td><td class="mono">${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+  mostrarSucesso(`Venda para <strong>${c}</strong> — R$ ${val} registrada.`);
+}
+
+function modalFaturamento() {
+  criarOverlay(`<div class="modal">
+    <div class="mhead"><span class="mtitle">Novo Faturamento</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody">
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Nº NF / Fatura</div><input class="mfinp" id="mf_nf" placeholder="Ex: NF-0042"></div>
+        <div class="mfg"><div class="mflbl">Cliente</div><input class="mfinp" id="mf_cliente" placeholder="Nome do cliente"></div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Valor (R$)</div><input class="mfinp" type="number" id="mf_valor" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="mfg"><div class="mflbl">Vencimento</div><input class="mfinp" type="date" id="mf_venc"></div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Status</div>
+          <select class="mfsel" id="mf_status">
+            <option>Pendente</option><option>Pago</option><option>Atrasado</option>
+          </select>
+        </div>
+        <div class="mfg"><div class="mflbl">Pedido relacionado</div><input class="mfinp" id="mf_pedido" placeholder="Ex: #0047 (opcional)"></div>
+      </div>
+      <div class="mfgrid" style="margin-bottom:0">
+        <div class="mfg"><div class="mflbl">Descrição / Serviço</div><input class="mfinp" id="mf_desc" placeholder="Descrição do serviço prestado"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="mbtn mbtn-save" onclick="salvarFaturamento()">Salvar Faturamento</button>
+    </div>
+  </div>`);
+  // default vencimento = 30 dias
+  var d = new Date(); d.setDate(d.getDate()+30);
+  document.getElementById('mf_venc').valueAsDate = d;
+  // auto NF number
+  document.getElementById('mf_nf').value = 'NF-0' + String(Math.floor(Math.random()*900)+100);
+}
+
+function salvarFaturamento() {
+  var c = document.getElementById('mf_cliente').value.trim();
+  var v = document.getElementById('mf_valor').value;
+  var nf = document.getElementById('mf_nf').value.trim();
+  if (!c) { document.getElementById('mf_cliente').focus(); return; }
+  if (!v) { document.getElementById('mf_valor').focus(); return; }
+  var val = parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  var venc = document.getElementById('mf_venc').value;
+  var vencFmt = venc ? new Date(venc+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—';
+  var status = document.getElementById('mf_status').value;
+  var cls = status === 'Pago' ? 'b-green' : status === 'Atrasado' ? 'b-red' : 'b-amber';
+  // inject into faturamento table
+  var tbody = document.querySelector('#pg-faturamento table tbody');
+  if (tbody) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono tw">#${nf}</td><td>${c}</td><td class="mono tg">R$ ${val}</td><td class="mono">${vencFmt}</td><td><span class="badge ${cls}">${status}</span></td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+  mostrarSucesso(`Faturamento <strong>#${nf}</strong> para <strong>${c}</strong> — R$ ${val} registrado.`);
+}
+
+function modalCliente() {
+  criarOverlay(`<div class="modal">
+    <div class="mhead"><span class="mtitle">Novo Cliente</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody">
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Nome / Empresa</div><input class="mfinp" id="mc_nome" placeholder="Nome completo ou razão social"></div>
+        <div class="mfg"><div class="mflbl">Segmento</div>
+          <select class="mfsel" id="mc_seg"><option>Industrial</option><option>Automotivo</option><option>Saúde</option><option>Educação</option><option>Aeronáutico</option><option>Pessoa Física</option><option>Outro</option></select>
+        </div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">E-mail</div><input class="mfinp" type="email" id="mc_email" placeholder="email@exemplo.com"></div>
+        <div class="mfg"><div class="mflbl">Telefone</div><input class="mfinp" id="mc_tel" placeholder="(00) 00000-0000"></div>
+      </div>
+      <div class="mfgrid" style="margin-bottom:0">
+        <div class="mfg"><div class="mflbl">Observações</div><input class="mfinp" id="mc_obs" placeholder="Preferências, notas internas…"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="mbtn mbtn-save" onclick="salvarCliente()">Salvar Cliente</button>
+    </div>
+  </div>`);
+}
+
+function salvarCliente() {
+  var n = document.getElementById('mc_nome').value.trim();
+  if (!n) { document.getElementById('mc_nome').focus(); return; }
+  var seg = document.getElementById('mc_seg').value;
+  var tbody = document.querySelector('#pg-clientes table tbody');
+  if (tbody) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td class="tw" style="font-weight:500">${n}</td><td>${seg}</td><td class="mono">0</td><td class="mono tg">R$ 0</td><td class="mono">${new Date().toLocaleDateString('pt-BR')}</td><td><span class="badge b-amber">Novo</span></td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+  mostrarSucesso(`Cliente <strong>${n}</strong> cadastrado com sucesso.`);
+}
+
+function modalOrcamento() {
+  criarOverlay(`<div class="modal">
+    <div class="mhead"><span class="mtitle">Novo Orçamento</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody">
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Cliente</div><input class="mfinp" id="mo_cliente" placeholder="Nome do cliente"></div>
+        <div class="mfg"><div class="mflbl">Material</div>
+          <select class="mfsel" id="mo_mat"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Resina</option><option>Resina Bio</option></select>
+        </div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Descrição</div><input class="mfinp" id="mo_desc" placeholder="Ex: Flange industrial x5"></div>
+        <div class="mfg"><div class="mflbl">Peso estimado (g)</div><input class="mfinp" type="number" id="mo_peso" placeholder="150" min="1"></div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:0">
+        <div class="mfg"><div class="mflbl">Valor (R$)</div><input class="mfinp" type="number" id="mo_valor" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="mfg"><div class="mflbl">Validade</div><input class="mfinp" type="date" id="mo_val"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="mbtn mbtn-save" onclick="salvarOrcamento()">Salvar Orçamento</button>
+    </div>
+  </div>`);
+  var d = new Date(); d.setDate(d.getDate()+7);
+  document.getElementById('mo_val').valueAsDate = d;
+}
+
+function salvarOrcamento() {
+  var c = document.getElementById('mo_cliente').value.trim();
+  var v = document.getElementById('mo_valor').value;
+  if (!c) { document.getElementById('mo_cliente').focus(); return; }
+  if (!v) { document.getElementById('mo_valor').focus(); return; }
+  var val = parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  var desc = document.getElementById('mo_desc').value || '—';
+  var mat  = document.getElementById('mo_mat').value;
+  var peso = document.getElementById('mo_peso').value ? document.getElementById('mo_peso').value+'g' : '—';
+  var vd   = document.getElementById('mo_val').value;
+  var vdFmt = vd ? new Date(vd+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—';
+  var num = '#ORC-0' + String(Math.floor(Math.random()*900)+100);
+  var tbody = document.querySelector('#pg-orcamentos table tbody');
+  if (tbody) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono tw">${num}</td><td>${c}</td><td>${desc}</td><td>${mat}</td><td class="mono">${peso}</td><td class="mono tg">R$ ${val}</td><td class="mono">${vdFmt}</td><td><span class="badge b-amber">Aguard.</span></td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+  mostrarSucesso(`Orçamento <strong>${num}</strong> para <strong>${c}</strong> criado.`);
+}
+
+function modalPedido() {
+  criarOverlay(`<div class="modal">
+    <div class="mhead"><span class="mtitle">Novo Pedido</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody">
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Cliente</div><input class="mfinp" id="mp_cliente" placeholder="Nome do cliente"></div>
+        <div class="mfg"><div class="mflbl">Material</div>
+          <select class="mfsel" id="mp_mat"><option>PLA Branco</option><option>PLA Preto</option><option>PETG Preto</option><option>PETG Azul</option><option>ABS</option><option>Resina</option><option>ASA</option></select>
+        </div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Valor (R$)</div><input class="mfinp" type="number" id="mp_valor" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="mfg"><div class="mflbl">Prazo</div><input class="mfinp" type="date" id="mp_prazo"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="mbtn mbtn-save" onclick="salvarPedido()">Salvar Pedido</button>
+    </div>
+  </div>`);
+  var d = new Date(); d.setDate(d.getDate()+7);
+  document.getElementById('mp_prazo').valueAsDate = d;
+}
+
+function salvarPedido() {
+  var c = document.getElementById('mp_cliente').value.trim();
+  var v = document.getElementById('mp_valor').value;
+  if (!c) { document.getElementById('mp_cliente').focus(); return; }
+  if (!v) { document.getElementById('mp_valor').focus(); return; }
+  var val = parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  var mat = document.getElementById('mp_mat').value;
+  var prazo = document.getElementById('mp_prazo').value;
+  var prazoFmt = prazo ? new Date(prazo+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—';
+  var num = '#00' + String(Math.floor(Math.random()*90)+50);
+  var tbody = document.querySelector('#pg-overview table tbody');
+  if (tbody) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono tw">${num}</td><td>${c}</td><td>${mat}</td><td class="mono tg">R$ ${val}</td><td><span class="badge b-blue">Aguardando</span></td><td class="mono">${prazoFmt}</td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+  mostrarSucesso(`Pedido <strong>${num}</strong> para <strong>${c}</strong> criado.`);
+}
+
+function modalOrdem() {
+  criarOverlay(`<div class="modal">
+    <div class="mhead"><span class="mtitle">Nova Ordem de Produção</span><button class="mclose" onclick="fecharModal()">&times;</button></div>
+    <div class="mbody">
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Peça / Projeto</div><input class="mfinp" id="mor_peca" placeholder="Ex: Flange industrial x3"></div>
+        <div class="mfg"><div class="mflbl">Cliente</div><input class="mfinp" id="mor_cliente" placeholder="Nome do cliente"></div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:14px">
+        <div class="mfg"><div class="mflbl">Material</div>
+          <select class="mfsel" id="mor_mat"><option>PLA</option><option>PETG</option><option>ABS</option><option>Resina</option><option>ASA</option><option>TPU</option></select>
+        </div>
+        <div class="mfg"><div class="mflbl">Tempo estimado (h)</div><input class="mfinp" type="number" id="mor_tempo" placeholder="4" min="0.5" step="0.5"></div>
+      </div>
+      <div class="mfgrid mfgrid-2" style="margin-bottom:0">
+        <div class="mfg"><div class="mflbl">Impressora</div>
+          <select class="mfsel" id="mor_imp"><option>Ender 3 Pro #1</option><option>Ender 3 Pro #2</option><option>CR-10 #1</option><option>CR-10 #2</option><option>Resin UV #1</option><option>Prusa MK4</option><option>Bambu X1C</option></select>
+        </div>
+        <div class="mfg"><div class="mflbl">Prazo</div><input class="mfinp" type="date" id="mor_prazo"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="mbtn mbtn-save" onclick="salvarOrdem()">Iniciar Ordem</button>
+    </div>
+  </div>`);
+  var d = new Date(); d.setDate(d.getDate()+3);
+  document.getElementById('mor_prazo').valueAsDate = d;
+}
+
+function salvarOrdem() {
+  var p = document.getElementById('mor_peca').value.trim();
+  var c = document.getElementById('mor_cliente').value.trim();
+  if (!p) { document.getElementById('mor_peca').focus(); return; }
+  if (!c) { document.getElementById('mor_cliente').focus(); return; }
+  var mat = document.getElementById('mor_mat').value;
+  var tempo = document.getElementById('mor_tempo').value || '?';
+  var prazo = document.getElementById('mor_prazo').value;
+  var prazoFmt = prazo ? new Date(prazo+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—';
+  var fila = document.querySelector('#pg-producao .kcol:first-child');
+  if (fila) {
+    var card = document.createElement('div');
+    card.className = 'kcard';
+    card.innerHTML = '<div class="kcard-title">'+p+' — '+c+'</div><div class="kcard-meta"><span>'+mat+'</span><span>'+tempo+'h est.</span></div><div style="margin-top:7px"><span class="badge b-gray">Prazo: '+prazoFmt+'</span></div>';
+    fila.appendChild(card);
+    var cnt = fila.querySelector('.kcount');
+    if (cnt) cnt.textContent = parseInt(cnt.textContent||0)+1;
+  }
+  mostrarSucesso('Ordem <strong>'+p+'</strong> para <strong>'+c+'</strong> adicionada à fila.');
+}
+
+function modalOrcamentoCalc() {
+  var valorUnit  = document.getElementById('t_unit')  ? document.getElementById('t_unit').textContent  : '';
+  var valorTotal = document.getElementById('t_total') ? document.getElementById('t_total').textContent : '';
+  var qtd        = document.getElementById('c_qtd')   ? document.getElementById('c_qtd').value         : '1';
+  var mat        = document.getElementById('c_preco_kg') ? document.getElementById('c_preco_kg').closest('.step') : null;
+  var peso       = document.getElementById('c_peso')  ? document.getElementById('c_peso').value        : '';
+  var matSel     = '';
+  // num auto
+  var num = '#ORC-0' + String(Math.floor(Math.random()*900)+100);
+  // validade +7
+  var dval = new Date(); dval.setDate(dval.getDate()+7);
+  var dvalStr = dval.toISOString().split('T')[0];
+
+  criarOverlay('<div class="modal" style="max-width:560px">' +
+    '<div class="mhead"><span class="mtitle">Adicionar ao Orçamento</span><button class="mclose" onclick="fecharModal()">&times;</button></div>' +
+    '<div class="mbody">' +
+
+    // Resumo do cálculo
+    '<div style="background:#141720;border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:14px 16px;margin-bottom:18px">' +
+      '<div style="font-family:\'DM Mono\',monospace;font-size:10px;color:#5A5F78;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Resumo do cálculo</div>' +
+      '<div style="display:flex;gap:20px;flex-wrap:wrap">' +
+        '<div><div style="font-size:11px;color:#5A5F78;font-family:\'DM Mono\',monospace">Preço unitário</div><div style="font-family:\'Syne\',sans-serif;font-size:17px;font-weight:700;color:#10D9A0">'+valorUnit+'</div></div>' +
+        '<div><div style="font-size:11px;color:#5A5F78;font-family:\'DM Mono\',monospace">Qtd.</div><div style="font-family:\'Syne\',sans-serif;font-size:17px;font-weight:700;color:#F0F2FF">'+qtd+'x</div></div>' +
+        '<div><div style="font-size:11px;color:#5A5F78;font-family:\'DM Mono\',monospace">Total</div><div style="font-family:\'Syne\',sans-serif;font-size:17px;font-weight:700;color:#10D9A0">'+valorTotal+'</div></div>' +
+        '<div><div style="font-size:11px;color:#5A5F78;font-family:\'DM Mono\',monospace">Peso est.</div><div style="font-family:\'Syne\',sans-serif;font-size:17px;font-weight:700;color:#F0F2FF">'+(peso?peso+'g':'—')+'</div></div>' +
+      '</div>' +
+    '</div>' +
+
+    // Campos do orçamento
+    '<div class="mfgrid mfgrid-2" style="margin-bottom:14px">' +
+      '<div class="mfg"><div class="mflbl">Nome do Cliente</div><input class="mfinp" id="oc_cliente" placeholder="Ex: Tech Parts Ltda"></div>' +
+      '<div class="mfg"><div class="mflbl">Nome da Peça / Projeto</div><input class="mfinp" id="oc_peca" placeholder="Ex: Flange industrial"></div>' +
+    '</div>' +
+    '<div class="mfgrid mfgrid-2" style="margin-bottom:14px">' +
+      '<div class="mfg"><div class="mflbl">Material utilizado</div>' +
+        '<select class="mfsel" id="oc_mat">' +
+          '<option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Resina</option><option>Resina Bio</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="mfg"><div class="mflbl">Status</div>' +
+        '<select class="mfsel" id="oc_status">' +
+          '<option value="Aguard.">Aguardando aprovação</option>' +
+          '<option value="Produção">Em produção</option>' +
+          '<option value="Finalizado">Finalizado</option>' +
+        '</select>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mfgrid mfgrid-2" style="margin-bottom:0">' +
+      '<div class="mfg"><div class="mflbl">Nº do Orçamento</div><input class="mfinp" id="oc_num" value="'+num+'"></div>' +
+      '<div class="mfg"><div class="mflbl">Validade</div><input class="mfinp" type="date" id="oc_val" value="'+dvalStr+'"></div>' +
+    '</div>' +
+
+    '</div>' +
+    '<div class="mfoot">' +
+      '<button class="mbtn mbtn-cancel" onclick="fecharModal()">Cancelar</button>' +
+      '<button class="mbtn mbtn-save" onclick="salvarOrcamentoCalc()">Criar Orçamento</button>' +
+    '</div>' +
+  '</div>');
+}
+
+function salvarOrcamentoCalc() {
+  var c   = document.getElementById('oc_cliente').value.trim();
+  var p   = document.getElementById('oc_peca').value.trim();
+  if (!c) { document.getElementById('oc_cliente').focus(); return; }
+  if (!p) { document.getElementById('oc_peca').focus(); return; }
+
+  var mat    = document.getElementById('oc_mat').value;
+  var status = document.getElementById('oc_status').value;
+  var num    = document.getElementById('oc_num').value.trim();
+  var vd     = document.getElementById('oc_val').value;
+  var vdFmt  = vd ? new Date(vd+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—';
+
+  var valorTotal = document.getElementById('t_total') ? document.getElementById('t_total').textContent : '—';
+  var peso       = document.getElementById('c_peso')  ? document.getElementById('c_peso').value+'g'   : '—';
+  var qtd        = document.getElementById('c_qtd')   ? document.getElementById('c_qtd').value        : '1';
+
+  // descricao com qtd
+  var desc = p + (parseInt(qtd) > 1 ? ' x'+qtd : '');
+
+  // badge class
+  var cls = status === 'Finalizado' ? 'b-green' : status === 'Produção' ? 'b-amber' : 'b-blue';
+
+  // inject na tabela de orçamentos
+  var tbody = document.querySelector('#pg-orcamentos table tbody');
+  if (tbody) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="mono tw">'+num+'</td>' +
+      '<td>'+c+'</td>' +
+      '<td>'+desc+'</td>' +
+      '<td>'+mat+'</td>' +
+      '<td class="mono">'+peso+'</td>' +
+      '<td class="mono tg">'+valorTotal+'</td>' +
+      '<td class="mono">'+vdFmt+'</td>' +
+      '<td><span class="badge '+cls+'">'+status+'</span></td>';
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+
+  // também injeta na tabela de orçamentos do kanban se status = produção -> adiciona à fila
+  if (status === 'Produção') {
+    var fila = document.querySelector('#pg-producao .kcol:first-child');
+    if (fila) {
+      var card = document.createElement('div');
+      card.className = 'kcard';
+      card.innerHTML = '<div class="kcard-title">'+desc+' — '+c+'</div><div class="kcard-meta"><span>'+mat+'</span><span>'+peso+'</span></div><div style="margin-top:7px"><span class="badge b-amber">Prazo: '+vdFmt+'</span></div>';
+      fila.appendChild(card);
+      var cnt = fila.querySelector('.kcount');
+      if (cnt) cnt.textContent = parseInt(cnt.textContent||0)+1;
+    }
+  }
+
+  mostrarSucesso('Orçamento <strong>'+num+'</strong> para <strong>'+c+'</strong> criado com sucesso!<br><span style="font-size:12px;color:#5A5F78">Acesse a aba Orçamentos para visualizar.</span>');
+}
+
+(function() {
+  var d = new Date();
+  document.getElementById('pdate').textContent = d.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long', year:'numeric'});
+})();
+
+function fmt(n) {
+  return 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function gv(id) {
+  var el = document.getElementById(id);
+  return el ? (parseFloat(el.value) || 0) : 0;
+}
+
+function st(id, val) {
+  var el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function calc() {
+  var precoKg  = gv('c_preco_kg');
+  var peso     = gv('c_peso');
+  var desp     = gv('c_desperdicio');
+  var cFil     = (peso + desp) * (precoKg / 1000);
+
+  var kwh      = gv('c_kwh');
+  var tempo    = gv('c_tempo');
+  var tarifa   = gv('c_tarifa');
+  var cEne     = kwh * tempo * tarifa;
+
+  var taxaDes  = gv('c_desgaste');
+  var cDes     = taxaDes * tempo;
+
+  var cIns     = gv('c_insumos');
+  var cMao     = gv('c_mao');
+
+  var margem   = gv('c_margem');
+  var qtd      = gv('c_qtd') || 1;
+
+  var custo    = cFil + cEne + cDes + cIns + cMao;
+  var mult     = 1 + margem / 100;
+  var unitario = custo * mult;
+  var lucro    = (unitario - custo) * qtd;
+
+  st('r_fil', fmt(cFil));
+  st('r_ene', fmt(cEne));
+  st('r_des', fmt(cDes));
+  st('r_ins', fmt(cIns));
+  st('r_mao', fmt(cMao));
+  st('l_horas', tempo);
+
+  st('b_fil', fmt(cFil));
+  st('b_ene', fmt(cEne));
+  st('b_des', fmt(cDes));
+  st('b_ins', fmt(cIns));
+  st('b_mao', fmt(cMao));
+
+  st('t_custo', fmt(custo));
+  st('t_mult',  mult.toFixed(2));
+  st('t_unit',  fmt(unitario));
+  st('t_total', fmt(unitario * qtd));
+  st('t_lucro', fmt(lucro));
+  st('l_qtd',   qtd);
+}
+
+calc();
+</script>
+</body>
+</html>
